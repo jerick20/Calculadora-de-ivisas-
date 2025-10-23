@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Divisas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #3d5a80;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+
+        header {
+            text-align: center;
+            color: #e0e8f0;
+            margin-bottom: 20px;
+            padding: 10px 0;
+        }
+
+        header h1 {
+            font-size: 1.3em;
+            margin-bottom: 5px;
+            font-weight: 400;
+        }
+
+        header p {
+            font-size: 0.85em;
+            color: #c4d0e0;
+        }
+
+        nav {
+            background: #f5f7fa;
+            border-radius: 3px;
+            padding: 6px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        nav button {
+            background: transparent;
+            border: none;
+            color: #5a6c7d;
+            padding: 6px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s ease;
+            font-weight: 400;
+        }
+
+        nav button:hover {
+            background: #e8ecf1;
+        }
+
+        nav button.active {
+            background: #3d5a80;
+            color: white;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .card {
+            background: #f5f7fa;
+            border-radius: 3px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .converter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .currency-input {
+            background: white;
+            padding: 15px;
+            border-radius: 3px;
+            border: 1px solid #e0e4e8;
+        }
+
+        .currency-input label {
+            display: block;
+            font-size: 0.8em;
+            color: #6b7280;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .flag {
+            font-size: 1.3em;
+            min-width: 25px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            border: 1px solid #d1d5db;
+            background: white;
+            padding: 8px;
+            font-size: 1em;
+            border-radius: 3px;
+            font-weight: 400;
+            color: #374151;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #3d5a80;
+        }
+
+        select {
+            width: 100%;
+            padding: 7px;
+            border: 1px solid #d1d5db;
+            border-radius: 3px;
+            font-size: 0.85em;
+            background: white;
+            cursor: pointer;
+            color: #374151;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #3d5a80;
+        }
+
+        .swap-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .swap-button button {
+            background: white;
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .swap-button button:hover {
+            background: #f9fafb;
+            border-color: #3d5a80;
+        }
+
+        .convert-button {
+            width: 100%;
+            padding: 10px;
+            background: #3d5a80;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            font-size: 0.9em;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .convert-button:hover {
+            background: #2f4562;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            color: #374151;
+            border-radius: 3px;
+            text-align: center;
+            display: none;
+            border: 1px solid #e0e4e8;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result h3 {
+            font-size: 0.8em;
+            margin-bottom: 8px;
+            font-weight: 400;
+            color: #6b7280;
+        }
+
+        .result .amount {
+            font-size: 1.3em;
+            font-weight: 500;
+            margin: 8px 0;
+        }
+
+        .result .timestamp {
+            font-size: 0.75em;
+            color: #9ca3af;
+            margin-top: 6px;
+        }
+
+        .about-content {
+            text-align: center;
+        }
+
+        .about-content h2 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: 400;
+        }
+
+        .author-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .author-avatar {
+            width: 70px;
+            height: 70px;
+            background: #3d5a80;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            color: white;
+            font-weight: 500;
+        }
+
+        .author-details h3 {
+            color: #374151;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .author-details p {
+            color: #6b7280;
+            line-height: 1.6;
+            max-width: 600px;
+            font-size: 0.9em;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 15px;
+            border-radius: 3px;
+            text-align: center;
+            border: 1px solid #e0e4e8;
+        }
+
+        .feature-card .icon {
+            font-size: 1.5em;
+            margin-bottom: 8px;
+        }
+
+        .feature-card h4 {
+            color: #374151;
+            margin-bottom: 6px;
+            font-weight: 400;
+            font-size: 0.95em;
+        }
+
+        .feature-card p {
+            color: #6b7280;
+            font-size: 0.8em;
+            line-height: 1.4;
+        }
+
+        footer {
+            background: #2f4562;
+            color: #e0e8f0;
+            text-align: center;
+            padding: 15px;
+            margin-top: 30px;
+            font-size: 0.85em;
+        }
+
+        .error {
+            color: #991b1b;
+            font-size: 0.8em;
+            margin-top: 8px;
+            display: none;
+            padding: 8px;
+            background: #fee2e2;
+            border-radius: 3px;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .converter-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Conversor de Divisas</h1>
+            <p>Convierte entre 20 monedas internacionales</p>
+        </header>
+
+        <nav>
+            <button class="active" onclick="showSection(event, 'inicio')">Inicio</button>
+            <button onclick="showSection(event, 'acerca')">Acerca de</button>
+        </nav>
+
+        <div id="inicio" class="section active">
+            <div class="card">
+                <div class="converter-grid">
+                    <div class="currency-input">
+                        <label>De:</label>
+                        <div class="input-group">
+                            <span class="flag" id="fromFlag">🇺🇸</span>
+                            <input type="number" id="fromAmount" placeholder="0.00" min="0" step="0.01">
+                        </div>
+                        <select id="fromCurrency" onchange="updateFlag('from')">
+                            <option value="USD">USD - Dólar Estadounidense</option>
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="GBP">GBP - Libra Esterlina</option>
+                            <option value="JPY">JPY - Yen Japonés</option>
+                            <option value="CNY">CNY - Yuan Chino</option>
+                            <option value="CAD">CAD - Dólar Canadiense</option>
+                            <option value="AUD">AUD - Dólar Australiano</option>
+                            <option value="CHF">CHF - Franco Suizo</option>
+                            <option value="MXN">MXN - Peso Mexicano</option>
+                            <option value="BRL">BRL - Real Brasileño</option>
+                            <option value="KRW">KRW - Won Surcoreano</option>
+                            <option value="INR">INR - Rupia India</option>
+                            <option value="RUB">RUB - Rublo Ruso</option>
+                            <option value="ARS">ARS - Peso Argentino</option>
+                            <option value="CLP">CLP - Peso Chileno</option>
+                            <option value="COP">COP - Peso Colombiano</option>
+                            <option value="SEK">SEK - Corona Sueca</option>
+                            <option value="NOK">NOK - Corona Noruega</option>
+                            <option value="ZAR">ZAR - Rand Sudafricano</option>
+                            <option value="TRY">TRY - Lira Turca</option>
+                        </select>
+                    </div>
+
+                    <div class="currency-input">
+                        <label>A:</label>
+                        <div class="input-group">
+                            <span class="flag" id="toFlag">🇪🇺</span>
+                            <input type="number" id="toAmount" placeholder="0.00" readonly>
+                        </div>
+                        <select id="toCurrency" onchange="updateFlag('to')">
+                            <option value="USD">USD - Dólar Estadounidense</option>
+                            <option value="EUR" selected>EUR - Euro</option>
+                            <option value="GBP">GBP - Libra Esterlina</option>
+                            <option value="JPY">JPY - Yen Japonés</option>
+                            <option value="CNY">CNY - Yuan Chino</option>
+                            <option value="CAD">CAD - Dólar Canadiense</option>
+                            <option value="AUD">AUD - Dólar Australiano</option>
+                            <option value="CHF">CHF - Franco Suizo</option>
+                            <option value="MXN">MXN - Peso Mexicano</option>
+                            <option value="BRL">BRL - Real Brasileño</option>
+                            <option value="KRW">KRW - Won Surcoreano</option>
+                            <option value="INR">INR - Rupia India</option>
+                            <option value="RUB">RUB - Rublo Ruso</option>
+                            <option value="ARS">ARS - Peso Argentino</option>
+                            <option value="CLP">CLP - Peso Chileno</option>
+                            <option value="COP">COP - Peso Colombiano</option>
+                            <option value="SEK">SEK - Corona Sueca</option>
+                            <option value="NOK">NOK - Corona Noruega</option>
+                            <option value="ZAR">ZAR - Rand Sudafricano</option>
+                            <option value="TRY">TRY - Lira Turca</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="swap-button">
+                    <button onclick="swapCurrencies()">⇄</button>
+                </div>
+
+                <div class="error" id="error"></div>
+
+                <button class="convert-button" onclick="convertCurrency()">
+                    Convertir Moneda
+                </button>
+
+                <div class="result" id="result">
+                    <h3>Resultado de la Conversión</h3>
+                    <div class="amount" id="resultAmount"></div>
+                    <div class="timestamp" id="timestamp"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="acerca" class="section">
+            <div class="card">
+                <div class="about-content">
+                    <h2>Acerca de la Aplicación</h2>
+                    
+                    <div class="author-info">
+                        <div class="author-avatar">TN</div>
+                        <div class="author-details">
+                            <h3>Jerick Bareño</h3>
+                            <p>
+                                Esta aplicación de conversión de divisas permite convertir entre 20 monedas 
+                                internacionales
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="features">
+                        <div class="feature-card">
+                            <div class="icon">🌍</div>
+                            <h4>20 Divisas</h4>
+                            <p>Soporta las principales monedas mundiales con tasas actualizadas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Gracias profe frank.</p>
+    </footer>
+
+    <script>
+        const rates = {
+            USD: 1, EUR: 0.92, GBP: 0.79, JPY: 149.50, CNY: 7.24,
+            CAD: 1.36, AUD: 1.53, CHF: 0.88, MXN: 17.08, BRL: 5.02,
+            KRW: 1338.50, INR: 83.12, RUB: 92.50, ARS: 985.50, CLP: 973.20,
+            COP: 4120.00, SEK: 10.52, NOK: 10.87, ZAR: 18.65, TRY: 32.45
+        };
+
+        const flags = {
+            USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵', CNY: '🇨🇳', CAD: '🇨🇦',
+            AUD: '🇦🇺', CHF: '🇨🇭', MXN: '🇲🇽', BRL: '🇧🇷', KRW: '🇰🇷', INR: '🇮🇳',
+            RUB: '🇷🇺', ARS: '🇦🇷', CLP: '🇨🇱', COP: '🇨🇴', SEK: '🇸🇪', NOK: '🇳🇴',
+            ZAR: '🇿🇦', TRY: '🇹🇷'
+        };
+
+        function showSection(event, sectionName) {
+            const sections = document.querySelectorAll('.section');
+            const buttons = document.querySelectorAll('nav button');
+            
+            sections.forEach(section => section.classList.remove('active'));
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            document.getElementById(sectionName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function updateFlag(type) {
+            const currencySelect = document.getElementById(type + 'Currency');
+            const flagElement = document.getElementById(type + 'Flag');
+            flagElement.textContent = flags[currencySelect.value];
+        }
+
+        function swapCurrencies() {
+            const fromCurrency = document.getElementById('fromCurrency');
+            const toCurrency = document.getElementById('toCurrency');
+            const fromAmount = document.getElementById('fromAmount');
+            const toAmount = document.getElementById('toAmount');
+            
+            const tempCurrency = fromCurrency.value;
+            fromCurrency.value = toCurrency.value;
+            toCurrency.value = tempCurrency;
+            
+            const tempAmount = fromAmount.value;
+            fromAmount.value = toAmount.value;
+            toAmount.value = tempAmount;
+            
+            updateFlag('from');
+            updateFlag('to');
+            convertCurrency();
+        }
+
+        function convertCurrency() {
+            const fromCurrency = document.getElementById('fromCurrency').value;
+            const toCurrency = document.getElementById('toCurrency').value;
+            const fromAmount = document.getElementById('fromAmount').value;
+            const toAmount = document.getElementById('toAmount');
+            const resultDiv = document.getElementById('result');
+            const resultAmount = document.getElementById('resultAmount');
+            const timestamp = document.getElementById('timestamp');
+            const errorDiv = document.getElementById('error');
+
+            if (fromAmount === '' || parseFloat(fromAmount) <= 0) {
+                errorDiv.textContent = 'Por favor ingresa un monto a convertir.';
+                errorDiv.classList.add('show');
+                resultDiv.classList.remove('show');
+                return;
+            }
+
+            errorDiv.classList.remove('show');
+            const tasaOrigen = rates[fromCurrency];
+            const tasaDestino = rates[toCurrency];
+            const resultado = (parseFloat(fromAmount) / tasaOrigen) * tasaDestino;
+            const fecha = new Date().toLocaleString();
+
+            toAmount.value = resultado.toFixed(2);
+            resultAmount.textContent = `${fromAmount} ${fromCurrency} = ${resultado.toFixed(2)} ${toCurrency}`;
+            timestamp.textContent = `Última actualización: ${fecha}`;
+            resultDiv.classList.add('show');
+        }
+
+        // Actualizar banderas al cargar
+        updateFlag('from');
+        updateFlag('to');
+    </script>
+</body>
+</html>
